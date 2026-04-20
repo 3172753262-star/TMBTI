@@ -1,0 +1,1395 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TMTI 人格测试 · 某魔法的类型指标</title>
+  <style>
+    :root {
+      --bg: #f2f5fc;
+      --panel: #ffffff;
+      --text: #1a2332;
+      --muted: #5e6f8a;
+      --line: #d0ddee;
+      --soft: #e9f0fa;
+      --accent: #5f7fbf;
+      --accent-strong: #3e5a8c;
+      --shadow: 0 16px 40px rgba(40, 60, 90, 0.08);
+      --radius: 22px;
+    }
+
+    * { box-sizing: border-box; }
+    html, body { margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+      background:
+        radial-gradient(circle at top left, #f5faff 0, #eef3fc 36%, #e8eef8 100%);
+      color: var(--text);
+      min-height: 100vh;
+    }
+
+    .shell {
+      max-width: 980px;
+      margin: 0 auto;
+      padding: 24px 16px 56px;
+    }
+
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+    }
+
+    .hero {
+      padding: 28px;
+      margin-top: 20px;
+      overflow: hidden;
+      position: relative;
+    }
+
+    .hero::after {
+      content: "";
+      position: absolute;
+      right: -60px;
+      top: -60px;
+      width: 180px;
+      height: 180px;
+      border-radius: 50%;
+      background: linear-gradient(180deg, rgba(95, 127, 191, 0.15), rgba(95, 127, 191, 0.02));
+      pointer-events: none;
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12px;
+      color: var(--accent-strong);
+      border: 1px solid var(--line);
+      background: var(--soft);
+      border-radius: 999px;
+      padding: 8px 12px;
+      margin-bottom: 16px;
+    }
+
+    h1, h2, h3, p { margin: 0; }
+    .hero h1 {
+      font-size: clamp(28px, 5vw, 52px);
+      line-height: 1.08;
+      letter-spacing: -0.03em;
+      max-width: 680px;
+    }
+    .hero .sub {
+      margin-top: 14px;
+      color: var(--muted);
+      font-size: 15px;
+      line-height: 1.75;
+      max-width: 720px;
+    }
+
+    .hero-grid {
+      display: grid;
+      grid-template-columns: 1.3fr 0.9fr;
+      gap: 18px;
+      align-items: stretch;
+      margin-top: 24px;
+    }
+
+    .mini-panel {
+      padding: 18px;
+      border-radius: 18px;
+      border: 1px solid var(--line);
+      background: linear-gradient(180deg, #fbfdff, #f2f7fe);
+    }
+
+    .mini-panel h3 {
+      font-size: 15px;
+      margin-bottom: 10px;
+    }
+
+    .mini-panel ul {
+      margin: 0;
+      padding-left: 18px;
+      color: var(--muted);
+      line-height: 1.8;
+      font-size: 14px;
+    }
+
+    .hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-top: 22px;
+    }
+    .hero-minimal {
+      min-height: 48vh;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+      padding: 42px 20px;
+    }
+    .hero-minimal::after { display: none; }
+    .hero-minimal h1 {
+      max-width: none;
+      margin: 0;
+    }
+    .hero-actions-single {
+      justify-content: center;
+      margin-top: 28px;
+    }
+
+    button {
+      border: 0;
+      cursor: pointer;
+      transition: transform .16s ease, box-shadow .16s ease, opacity .16s ease;
+      font: inherit;
+    }
+
+    button:hover { transform: translateY(-1px); }
+    button:disabled { cursor: not-allowed; opacity: 0.55; transform: none; }
+
+    .btn-primary {
+      background: var(--accent-strong);
+      color: #fff;
+      padding: 14px 20px;
+      border-radius: 14px;
+      box-shadow: 0 12px 30px rgba(62, 90, 140, 0.18);
+      font-weight: 700;
+    }
+
+    .btn-secondary {
+      background: #fff;
+      color: var(--accent-strong);
+      padding: 14px 20px;
+      border-radius: 14px;
+      border: 1px solid var(--line);
+      font-weight: 700;
+    }
+
+    .screen { display: none; }
+    .screen.active { display: block; }
+
+    .test-wrap,
+    .result-wrap {
+      margin-top: 22px;
+      padding: 22px;
+    }
+
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      margin-bottom: 18px;
+      flex-wrap: wrap;
+    }
+
+    .progress {
+      flex: 1;
+      min-width: 240px;
+      height: 10px;
+      background: #e1e9f3;
+      border-radius: 999px;
+      overflow: hidden;
+      position: relative;
+    }
+
+    .progress > span {
+      display: block;
+      width: 0;
+      height: 100%;
+      background: linear-gradient(90deg, #8fa9d4, #4e6e9e);
+      border-radius: inherit;
+      transition: width .22s ease;
+    }
+
+    .progress-text {
+      color: var(--muted);
+      font-size: 13px;
+      white-space: nowrap;
+    }
+
+    .question-list {
+      display: grid;
+      gap: 16px;
+    }
+
+    .question {
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      padding: 18px;
+      background: linear-gradient(180deg, #ffffff, #fafcff);
+    }
+
+    .question-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 10px;
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      border-radius: 999px;
+      padding: 6px 10px;
+      background: var(--soft);
+      border: 1px solid var(--line);
+    }
+
+    .question-title {
+      font-size: 16px;
+      line-height: 1.7;
+      white-space: pre-wrap;
+    }
+
+    .options {
+      display: grid;
+      gap: 10px;
+      margin-top: 14px;
+    }
+
+    .option {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      padding: 14px 14px;
+      border-radius: 14px;
+      border: 1px solid var(--line);
+      background: #fff;
+      transition: border-color .16s ease, background .16s ease, transform .16s ease;
+    }
+
+    .option:hover {
+      border-color: #b7cae2;
+      background: #f6faff;
+    }
+
+    .option input {
+      margin-top: 3px;
+      accent-color: var(--accent-strong);
+      transform: scale(1.1);
+      flex-shrink: 0;
+    }
+
+    .option-code {
+      font-weight: 800;
+      color: var(--accent-strong);
+      min-width: 22px;
+    }
+
+    .actions-bottom {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-top: 18px;
+      padding-top: 6px;
+    }
+
+    .hint {
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.7;
+    }
+
+    .result-hero {
+      display: grid;
+      grid-template-columns: 1.2fr 0.8fr;
+      gap: 18px;
+      align-items: stretch;
+    }
+
+    .type-box,
+    .score-box,
+    .dim-box,
+    .top3-box,
+    .about-box {
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      padding: 18px;
+      background: linear-gradient(180deg, #ffffff, #fafcff);
+    }
+
+    .type-kicker {
+      font-size: 12px;
+      color: var(--accent-strong);
+      margin-bottom: 8px;
+      letter-spacing: .05em;
+    }
+
+    .type-name {
+      font-size: clamp(30px, 5vw, 48px);
+      line-height: 1.08;
+      letter-spacing: -0.03em;
+    }
+
+    .type-subname {
+      margin-top: 8px;
+      color: var(--muted);
+      font-size: 15px;
+    }
+
+    .match {
+      margin-top: 18px;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      border-radius: 999px;
+      padding: 10px 14px;
+      background: var(--soft);
+      border: 1px solid var(--line);
+      color: var(--accent-strong);
+      font-weight: 700;
+    }
+
+    .type-desc {
+      margin-top: 18px;
+      line-height: 1.85;
+      font-size: 15px;
+      color: #2f3b4c;
+    }
+
+    .score-box h3,
+    .dim-box h3,
+    .top3-box h3,
+    .about-box h3 {
+      font-size: 16px;
+      margin-bottom: 12px;
+    }
+
+    .score-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .score-item {
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 12px;
+      background: #fff;
+    }
+
+    .score-item .k {
+      font-size: 12px;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+
+    .score-item .v {
+      font-size: 20px;
+      font-weight: 800;
+      color: var(--accent-strong);
+    }
+
+    .dim-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .dim-pill {
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 12px;
+      background: #fff;
+    }
+
+    .dim-pill .label {
+      color: var(--muted);
+      font-size: 12px;
+      margin-bottom: 6px;
+    }
+
+    .dim-pill .value {
+      font-size: 20px;
+      font-weight: 800;
+      color: var(--accent-strong);
+    }
+
+    .top3-list {
+      display: grid;
+      gap: 10px;
+    }
+
+    .top3-item {
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 12px;
+      background: #fff;
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      align-items: center;
+    }
+
+    .top3-item strong {
+      display: block;
+      margin-bottom: 4px;
+    }
+
+    .top3-item span {
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .top3-score {
+      color: var(--accent-strong);
+      font-weight: 800;
+      white-space: nowrap;
+    }
+
+    .about-box p {
+      color: var(--muted);
+      font-size: 14px;
+      line-height: 1.8;
+    }
+
+    .footer-note {
+      margin-top: 16px;
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.7;
+    }
+
+    .result-layout {
+      display: grid;
+      gap: 18px;
+    }
+    .result-top {
+      display: grid;
+      grid-template-columns: 0.9fr 1.1fr;
+      gap: 18px;
+      align-items: stretch;
+    }
+    .poster-box, .type-box, .analysis-box, .dim-box, .note-box {
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      padding: 18px;
+      background: linear-gradient(180deg, #ffffff, #fafcff);
+    }
+    .poster-box {
+      display: grid;
+      grid-template-rows: 1fr auto;
+      min-height: 280px;
+      overflow: hidden;
+      position: relative;
+      background:
+        radial-gradient(circle at top right, rgba(95,127,191,0.12), rgba(95,127,191,0) 40%),
+        linear-gradient(180deg, #ffffff, #f5f9ff);
+    }
+    .poster-box::after {
+      content: "";
+      position: absolute;
+      right: -46px;
+      bottom: -46px;
+      width: 140px;
+      height: 140px;
+      border-radius: 50%;
+      background: linear-gradient(180deg, rgba(95,127,191,0.1), rgba(95,127,191,0.01));
+      pointer-events: none;
+    }
+    .poster-image {
+      width: 100%;
+      min-height: 220px;
+      max-height: 460px;
+      object-fit: contain;
+      border-radius: 18px;
+      background: transparent;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.1);
+      position: relative;
+      z-index: 1;
+    }
+    .poster-box.no-image .poster-image {
+      display: none;
+    }
+    .poster-caption {
+      margin-top: 14px;
+      color: var(--muted);
+      font-size: 14px;
+      line-height: 1.8;
+      position: relative;
+      z-index: 1;
+    }
+    .type-kicker {
+      font-size: 12px;
+      color: var(--accent-strong);
+      margin-bottom: 8px;
+      letter-spacing: .06em;
+    }
+    .type-name {
+      font-size: clamp(30px, 5vw, 48px);
+      line-height: 1.08;
+      letter-spacing: -0.03em;
+    }
+    .type-subname {
+      margin-top: 10px;
+      color: var(--muted);
+      font-size: 14px;
+      line-height: 1.8;
+    }
+    .match {
+      margin-top: 18px;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      border-radius: 999px;
+      padding: 10px 14px;
+      background: var(--soft);
+      border: 1px solid var(--line);
+      color: var(--accent-strong);
+      font-weight: 700;
+      font-size: 14px;
+      line-height: 1.4;
+    }
+    .analysis-box h3, .dim-box h3, .note-box h3 {
+      font-size: 16px;
+      margin-bottom: 12px;
+    }
+    .result-actions {
+      margin-top: 22px;
+      display: flex;
+      justify-content: flex-end;
+    }
+    .analysis-box p {
+      margin: 0;
+      color: #2f3b4c;
+      font-size: 15px;
+      line-height: 1.9;
+      white-space: pre-wrap;
+    }
+    .dim-list {
+      display: grid;
+      gap: 12px;
+    }
+    .dim-item {
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      padding: 14px;
+      background: #fff;
+    }
+    .dim-item-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 10px;
+      margin-bottom: 8px;
+      flex-wrap: wrap;
+    }
+    .dim-item-name {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--text);
+    }
+    .dim-item-score {
+      color: var(--accent-strong);
+      font-weight: 800;
+      font-size: 14px;
+      white-space: nowrap;
+    }
+    .dim-item p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.8;
+    }
+    .note-box p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.8;
+    }
+
+    .author-box {
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      background: linear-gradient(180deg, #ffffff, #fafcff);
+      overflow: hidden;
+    }
+    .author-box summary {
+      list-style: none;
+      cursor: pointer;
+      padding: 18px;
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .author-box summary::-webkit-details-marker { display: none; }
+    .author-box summary::after {
+      content: '展开';
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--accent-strong);
+      border: 1px solid var(--line);
+      background: var(--soft);
+      padding: 6px 10px;
+      border-radius: 999px;
+      flex-shrink: 0;
+    }
+    .author-box[open] summary::after {
+      content: '收起';
+    }
+    .author-content {
+      border-top: 1px solid var(--line);
+      padding: 0 18px 18px;
+    }
+    .author-content p {
+      margin: 14px 0 0;
+      color: #2f3b4c;
+      font-size: 14px;
+      line-height: 1.9;
+    }
+
+    .result-actions {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-top: 22px;
+    }
+    @media (max-width: 860px) {
+      .result-top { grid-template-columns: 1fr; }
+    }
+
+    @media (max-width: 860px) {
+      .hero-grid,
+      .result-hero {
+        grid-template-columns: 1fr;
+      }
+      .dim-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+
+    @media (max-width: 600px) {
+      .shell { padding: 14px 12px 42px; }
+      .hero, .test-wrap, .result-wrap { padding: 16px; }
+      .hero h1 { font-size: 32px; }
+      .question-title { font-size: 15px; }
+      .dim-grid,
+      .score-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <!-- 首页 -->
+    <section id="intro" class="screen active">
+      <div class="hero card hero-minimal">
+        <h1>TMTI · 某魔法的类型指标</h1>
+        <p style="margin-top: 16px; color: var(--muted);">当科学与魔法交织之时，你的本质便会显现。</p>
+        <div class="hero-actions hero-actions-single">
+          <button id="startBtn" class="btn-primary">开始测试</button>
+        </div>
+        <div style="margin-top: 2rem; font-size: 0.875rem; color: var(--muted);">
+          《魔法禁书目录》主题 · 16+1 位核心角色等你发现
+        </div>
+        <details style="margin-top: 2rem;">
+          <summary style="cursor: pointer; color: var(--muted); font-size: 0.8rem;">关于 TMTI</summary>
+          <div style="margin-top: 1rem; color: var(--muted); font-size: 0.8rem; line-height: 1.8;">
+            TMTI (Toaru Majutsu Type Indicator) 是基于魔禁世界观的人格测试。<br>
+            本测试改编自 SBTI 开源模板，仅供同好娱乐，请勿作为严肃心理学依据。<br>
+            原模板作者：B站@Q肉儿串儿 · 魔禁改编版
+          </div>
+        </details>
+      </div>
+    </section>
+
+    <!-- 测试页面 -->
+    <section id="test" class="screen">
+      <div class="test-wrap card">
+        <div class="topbar">
+          <div class="progress"><span id="progressBar"></span></div>
+          <div class="progress-text" id="progressText">0 / 31</div>
+        </div>
+
+        <div id="questionList" class="question-list"></div>
+
+        <div class="actions-bottom">
+          <div class="hint" id="testHint">请回答所有问题，幻想杀手也无法跳过。</div>
+          <div style="display:flex; gap:12px; flex-wrap:wrap;">
+            <button id="backIntroBtn" class="btn-secondary">返回首页</button>
+            <button id="submitBtn" class="btn-primary" disabled>提交并查看结果</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 结果页面 -->
+    <section id="result" class="screen">
+      <div class="result-wrap card">
+        <div class="result-layout">
+          <div class="result-top">
+            <div class="poster-box" id="posterBox">
+              <img id="posterImage" class="poster-image" alt="角色立绘" />
+              <div id="posterCaption" class="poster-caption">你的本质，正在此处显现。</div>
+            </div>
+
+            <div class="type-box">
+              <div class="type-kicker" id="resultModeKicker">你的本命角色</div>
+              <div class="type-name" id="resultTypeName">上条当麻</div>
+              <div class="match" id="matchBadge">匹配度 92%</div>
+              <div class="type-subname" id="resultTypeSub">幻想杀手，不幸的聚集者。</div>
+            </div>
+          </div>
+
+          <div class="analysis-box">
+            <h3>角色解读</h3>
+            <p id="resultDesc"></p>
+          </div>
+
+          <div class="dim-box">
+            <h3>十五维度评分（TMTI 专属）</h3>
+            <div id="dimList" class="dim-list"></div>
+          </div>
+
+          <div class="note-box">
+            <h3>测试说明</h3>
+            <p id="funNote">本测试基于《魔法禁书目录》角色特质设计，纯属娱乐，请勿过度解读。</p>
+          </div>
+
+          <details class="author-box">
+            <summary>改编说明</summary>
+            <div class="author-content">
+              <p>TMTI 框架源自 SBTI 开源模板，经改编后替换为《魔法禁书目录》主题。</p>
+              <p>题目涉及学园都市、魔法侧事件、角色互动等情境，结果对应16位主要角色及1位隐藏角色。</p>
+              <p>如果你测出了隐藏角色「艾华斯」，恭喜你触发了特殊判定。</p>
+              <p>仅供同好娱乐，切勿商用。</p>
+            </div>
+          </details>
+        </div>
+
+        <div class="result-actions">
+          <div style="display:flex; gap:12px; flex-wrap:wrap;">
+            <button id="restartBtn" class="btn-secondary">重新测试</button>
+            <button id="toTopBtn" class="btn-primary">回到首页</button>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    // ---------- TMTI 维度定义 ----------
+    const dimensionMeta = {
+      S1: { name: 'S1 正义感', model: '自我信念' },
+      S2: { name: 'S2 自我认知', model: '自我信念' },
+      S3: { name: 'S3 核心追求', model: '自我信念' },
+      E1: { name: 'E1 信任倾向', model: '情感联结' },
+      E2: { name: 'E2 情感深度', model: '情感联结' },
+      E3: { name: 'E3 独立与依赖', model: '情感联结' },
+      A1: { name: 'A1 世界观倾向', model: '处世态度' },
+      A2: { name: 'A2 秩序与自由', model: '处世态度' },
+      A3: { name: 'A3 意义感', model: '处世态度' },
+      Ac1: { name: 'Ac1 行动驱力', model: '行动模式' },
+      Ac2: { name: 'Ac2 决策风格', model: '行动模式' },
+      Ac3: { name: 'Ac3 执行力', model: '行动模式' },
+      So1: { name: 'So1 社交主动性', model: '社交模式' },
+      So2: { name: 'So2 人际边界', model: '社交模式' },
+      So3: { name: 'So3 自我表达', model: '社交模式' }
+    };
+
+    // ---------- 题库 ----------
+    const questions = [
+      { id: 'q1', dim: 'S1', text: '看到有人被小混混纠缠，你的第一反应是？', options: [
+        { label: '与我无关，走开为好。', value: 1 },
+        { label: '先观察情况，再决定是否介入。', value: 2 },
+        { label: '冲上去帮忙，哪怕自己会受伤。', value: 3 }
+      ]},
+      { id: 'q2', dim: 'S1', text: '当“绝对能力者进化计划”的真相摆在你面前，你会？', options: [
+        { label: '这是学园都市高层的事，我无能为力。', value: 1 },
+        { label: '内心挣扎，但可能选择明哲保身。', value: 2 },
+        { label: '必须阻止这场悲剧。', value: 3 }
+      ]},
+      { id: 'q3', dim: 'S2', text: '你清楚自己真正想要的是什么吗？', options: [
+        { label: '不太确定，走一步看一步。', value: 1 },
+        { label: '有时明白，有时迷茫。', value: 2 },
+        { label: '非常清楚，目标明确。', value: 3 }
+      ]},
+      { id: 'q4', dim: 'S2', text: '如果有一天你获得了Level 5的超能力，你会用它来？', options: [
+        { label: '让自己过得舒服就好。', value: 1 },
+        { label: '实现自己的理想，同时不伤害他人。', value: 2 },
+        { label: '保护身边的人，改变不合理的世界。', value: 3 }
+      ]},
+      { id: 'q5', dim: 'S3', text: '你认为力量的本质是什么？', options: [
+        { label: '生存和支配的工具。', value: 1 },
+        { label: '证明自己价值的方式。', value: 2 },
+        { label: '守护重要之物的手段。', value: 3 }
+      ]},
+      { id: 'q6', dim: 'S3', text: '他人的评价对你来说重要吗？', options: [
+        { label: '比较在意，希望得到认可。', value: 1 },
+        { label: '有时会在意，但不会左右我的决定。', value: 2 },
+        { label: '不重要，我只做我认为对的事。', value: 3 }
+      ]},
+      { id: 'q7', dim: 'E1', text: '如果你的挚友突然对你隐瞒了一件重要的事，你会怎么想？', options: [
+        { label: '怀疑他是否真的把我当朋友。', value: 1 },
+        { label: '感到不安，但会尝试沟通。', value: 2 },
+        { label: '他一定有苦衷，我相信他。', value: 3 }
+      ]},
+      { id: 'q8', dim: 'E1', text: '在学园都市这样的地方，你认为大多数人值得信任吗？', options: [
+        { label: '黑暗面太多，最好谁都别信。', value: 1 },
+        { label: '需要保持警惕，但可以给予部分信任。', value: 2 },
+        { label: '是的，我相信人性中的善意。', value: 3 }
+      ]},
+      { id: 'q9', dim: 'E2', text: '你愿意为了重要的人付出多大代价？', options: [
+        { label: '理性考虑，不会让自己陷得太深。', value: 1 },
+        { label: '尽力而为，但会保留底线。', value: 2 },
+        { label: '不惜一切，哪怕与世界为敌。', value: 3 }
+      ]},
+      { id: 'q10', dim: 'E2', text: '当你喜欢上一个人，你的表现更接近？', options: [
+        { label: '默默守护，可能不会表达出来。', value: 1 },
+        { label: '会尝试靠近，但容易害羞。', value: 2 },
+        { label: '坦率表达，哪怕被拒绝。', value: 3 }
+      ]},
+      { id: 'q11', dim: 'E3', text: '在亲密关系中，你更喜欢？', options: [
+        { label: '彼此依赖，形影不离。', value: 1 },
+        { label: '介于两者之间。', value: 2 },
+        { label: '保持适度距离，各有空间。', value: 3 }
+      ]},
+      { id: 'q12', dim: 'E3', text: '当你遇到困难时，你会？', options: [
+        { label: '第一时间寻求信任之人的帮助。', value: 1 },
+        { label: '先自己尝试解决，不行再求助。', value: 2 },
+        { label: '尽可能独自承担，不想麻烦别人。', value: 3 }
+      ]},
+      { id: 'q13', dim: 'A1', text: '你认为学园都市是？', options: [
+        { label: '表面光鲜，实则腐朽。', value: 1 },
+        { label: '光明与黑暗并存之地。', value: 2 },
+        { label: '充满希望与可能性的地方。', value: 3 }
+      ]},
+      { id: 'q14', dim: 'A1', text: '面对魔法侧与科学侧的冲突，你的立场更接近？', options: [
+        { label: '坚定站在自己所属的一侧。', value: 1 },
+        { label: '中立，视具体情况而定。', value: 2 },
+        { label: '寻求理解与共存。', value: 3 }
+      ]},
+      { id: 'q15', dim: 'A2', text: '学园都市的规定与你的个人意愿冲突时，你会？', options: [
+        { label: '规则就是用来打破的。', value: 1 },
+        { label: '看情况，必要时可以变通。', value: 2 },
+        { label: '遵守规定，秩序很重要。', value: 3 }
+      ]},
+      { id: 'q16', dim: 'A2', text: '你更喜欢哪种生活方式？', options: [
+        { label: '随心所欲，自由自在。', value: 1 },
+        { label: '有计划但留有弹性。', value: 2 },
+        { label: '有明确计划和规律。', value: 3 }
+      ]},
+      { id: 'q17', dim: 'A3', text: '你觉得自己的人生有意义吗？', options: [
+        { label: '意义什么的，无所谓了。', value: 1 },
+        { label: '还在寻找中。', value: 2 },
+        { label: '有明确的意义和目标。', value: 3 }
+      ]},
+      { id: 'q18', dim: 'A3', text: '当你目睹了世界的残酷真相后，你会？', options: [
+        { label: '变得冷漠，不再关心。', value: 1 },
+        { label: '感到迷茫，但不想放弃。', value: 2 },
+        { label: '依然相信美好，并为之努力。', value: 3 }
+      ]},
+      { id: 'q19', dim: 'Ac1', text: '推动你行动的主要动力是？', options: [
+        { label: '避免风险与麻烦。', value: 1 },
+        { label: '实现个人价值。', value: 2 },
+        { label: '追求理想与守护他人。', value: 3 }
+      ]},
+      { id: 'q20', dim: 'Ac1', text: '面对一个强大的敌人，你更可能？', options: [
+        { label: '尽量避免冲突。', value: 1 },
+        { label: '寻找策略，智取为上。', value: 2 },
+        { label: '正面迎击，即使胜算不大。', value: 3 }
+      ]},
+      { id: 'q21', dim: 'Ac2', text: '你做决定时通常？', options: [
+        { label: '深思熟虑，容易纠结。', value: 1 },
+        { label: '权衡利弊，但不会犹豫太久。', value: 2 },
+        { label: '果断迅速，相信直觉。', value: 3 }
+      ]},
+      { id: 'q22', dim: 'Ac2', text: '在紧急情况下，你更倾向于？', options: [
+        { label: '可能会慌乱。', value: 1 },
+        { label: '先冷静分析。', value: 2 },
+        { label: '立刻采取行动。', value: 3 }
+      ]},
+      { id: 'q23', dim: 'Ac3', text: '你的执行力如何？', options: [
+        { label: '经常拖延到最后一刻。', value: 1 },
+        { label: '有时拖延，但最终能完成。', value: 2 },
+        { label: '想到就做，雷厉风行。', value: 3 }
+      ]},
+      { id: 'q24', dim: 'Ac3', text: '当计划被打乱时，你会？', options: [
+        { label: '很受打击，可能停滞。', value: 1 },
+        { label: '有些烦躁，但会适应。', value: 2 },
+        { label: '迅速调整，继续推进。', value: 3 }
+      ]},
+      { id: 'q25', dim: 'So1', text: '在陌生的社交场合，你通常？', options: [
+        { label: '安静待在角落。', value: 1 },
+        { label: '等待别人来搭话。', value: 2 },
+        { label: '主动与人交谈，很快融入。', value: 3 }
+      ]},
+      { id: 'q26', dim: 'So1', text: '你对于结交新朋友的态度是？', options: [
+        { label: '比较谨慎，不轻易交心。', value: 1 },
+        { label: '随缘，不强求。', value: 2 },
+        { label: '乐于认识新朋友。', value: 3 }
+      ]},
+      { id: 'q27', dim: 'So2', text: '你与他人相处时，更注重？', options: [
+        { label: '亲密无间，不分彼此。', value: 1 },
+        { label: '介于两者之间。', value: 2 },
+        { label: '保持适当距离，尊重隐私。', value: 3 }
+      ]},
+      { id: 'q28', dim: 'So2', text: '如果有人过度依赖你，你会感觉？', options: [
+        { label: '被需要的感觉很好。', value: 1 },
+        { label: '可以接受，但有限度。', value: 2 },
+        { label: '有压力，希望对方独立。', value: 3 }
+      ]},
+      { id: 'q29', dim: 'So3', text: '你在不同人面前的表现一致吗？', options: [
+        { label: '基本一致，我就是我。', value: 1 },
+        { label: '会根据对象略有调整。', value: 2 },
+        { label: '会展现不同的侧面。', value: 3 }
+      ]},
+      { id: 'q30', dim: 'So3', text: '当你对某件事有负面看法时，你会？', options: [
+        { label: '直接说出来。', value: 1 },
+        { label: '视情况决定是否表达。', value: 2 },
+        { label: '通常埋在心里。', value: 3 }
+      ]}
+    ];
+
+    // 特殊题目（隐藏角色触发）
+    const specialQuestions = [
+      {
+        id: 'magic_gate_q1',
+        special: true,
+        kind: 'magic_gate',
+        text: '如果有一天你发现自己拥有魔法或超能力，你首先会？',
+        options: [
+          { label: '用来帮助他人。', value: 1 },
+          { label: '探索能力的极限。', value: 2 },
+          { label: '隐藏起来，过普通生活。', value: 3 },
+          { label: '成为最强，支配一切。', value: 4 }
+        ]
+      },
+      {
+        id: 'magic_trigger_q2',
+        special: true,
+        kind: 'magic_trigger',
+        text: '你对“绝对力量”的态度是？',
+        options: [
+          { label: '力量只是为了保护而存在。', value: 1 },
+          { label: '如果有力量，我将不惜一切变强，哪怕扭曲自己。', value: 2 }
+        ]
+      }
+    ];
+
+    // ---------- 角色库（含修改后的台词）----------
+    const TYPE_LIBRARY = {
+      "KAMIJOU": {
+        "code": "KAMIJOU", "cn": "上条当麻",
+        "intro": "不幸啊——！",
+        "desc": "你拥有如同幻想杀手般的特质：看似平凡，却能在关键时刻消除一切不合理。你坚信正义，即使嘴上抱怨，身体也会先一步行动去帮助他人。你或许总觉得自己运气不好，但正是这份“不幸”让你比任何人都更懂得珍惜平凡的幸福。你的右手或许不能抹去所有悲伤，但你的存在本身就是许多人的救赎。"
+      },
+      "INDEX": {
+        "code": "INDEX", "cn": "茵蒂克丝",
+        "intro": "当麻，我饿了。",
+        "desc": "你拥有纯粹而坚定的内心，如同禁书目录般承载着丰富的内在世界。你对信赖之人无比依赖，有时会显得天真任性，但那份不谙世事的真诚却能打动最冷漠的心。你珍视每一段羁绊，愿意为了守护重要的人付出一切。"
+      },
+      "MIKOTO": {
+        "code": "MIKOTO", "cn": "御坂美琴",
+        "intro": "你指尖跃动的电光，是我此生不变的信仰。",
+        "desc": "你自尊心强，正义感爆棚，是那种会为了朋友两肋插刀的类型。你表面大大咧咧，内心却细腻敏感，尤其对自己的某些“不足”非常在意。你喜欢用实力说话，讨厌不公，是典型的行动派。"
+      },
+      "ACCEL": {
+        "code": "ACCEL", "cn": "一方通行",
+        "intro": "我变弱了，但不代表你变强了。",
+        "desc": "你拥有绝对的自信与力量，但也背负着沉重的过去。你曾经冷漠、孤独，但在遇到值得守护的人后，你学会了用自己的方式去赎罪与保护。你说话刻薄，内心却比谁都温柔。"
+      },
+      "ALEISTER": {
+        "code": "ALEISTER", "cn": "亚雷斯塔",
+        "intro": "所谓人者，皆为星辰。",
+        "desc": "你是幕后的布局者，冷静、理性，为达目的可以隐忍多年。你拥有宏大的愿景，为此不惜背负恶名。你看似无情，但所有的算计都是为了一个更大的“善”。"
+      },
+      "KUROKO": {
+        "code": "KUROKO", "cn": "白井黑子",
+        "intro": "姐姐大人～～！",
+        "desc": "你对认定的人抱有极其炽热的感情，在外人看来或许有些“变态”，但那是你最纯粹的爱。你富有正义感，关键时刻可靠无比，是值得信赖的伙伴。"
+      },
+      "MISAKI": {
+        "code": "MISAKI", "cn": "食蜂操祈",
+        "intro": "我想成为呼唤奇迹的女人，让那个人回头看看我的样子。",
+        "desc": "你拥有操控人心的力量，却也因此深知人心的脆弱。你擅长谋划，喜欢掌控局面，但内心深处渴望一份不被能力左右的真实羁绊。"
+      },
+      "SISTERS": {
+        "code": "SISTERS", "cn": "御坂妹妹",
+        "intro": "——御坂试着表达自己的意见。",
+        "desc": "你或许缺乏鲜明的个性，但拥有强大的共情与协作能力。你是集体的一部分，也因此在集体中找到了归属与意义。你的语气平淡，但行动中充满对他人的关怀。"
+      },
+      "LASTORDER": {
+        "code": "LASTORDER", "cn": "最后之作",
+        "intro": "御坂御坂得意地说道！",
+        "desc": "你是天真烂漫的小恶魔，自由奔放，不受拘束。你用最纯粹的目光看待世界，也因此能融化最坚硬的冰。你虽然年幼，却拥有改变他人的巨大能量。"
+      },
+      "TSUCHIMIKADO": {
+        "code": "TSUCHIMIKADO", "cn": "土御门元春",
+        "intro": "喵～我可是双重间谍哦。",
+        "desc": "你游走于光明与黑暗之间，表面玩世不恭，实则重情重义。你擅长伪装，但为了珍视的人可以毫不犹豫地暴露自己。"
+      },
+      "KAZAKIRI": {
+        "code": "KAZAKIRI", "cn": "风斩冰华",
+        "intro": "我... 是什么？真正的我... 到底是什么？",
+        "desc": "你对自己存在的意义感到迷茫，内向而温柔。你渴望友谊，害怕给他人带来麻烦。但当你找到属于自己的羁绊时，你会变得无比坚强。"
+      },
+      "MUSUJIME": {
+        "code": "MUSUJIME", "cn": "结标淡希",
+        "intro": "…… 你们会早死的哦。",
+        "desc": "你外表冷漠，行事带刺，实则内心有自己的一套准则。你曾因能力而痛苦，但也因此比谁都明白“守护”的意义。"
+      },
+      "STIYL": {
+        "code": "STIYL", "cn": "史提尔·马格努斯",
+        "intro": "我只是在执行任务。",
+        "desc": "你表面冷酷，以任务为重，但内心深处为守护珍视之人可以不顾一切。你习惯于将情感隐藏，用行动而非言语来表达。"
+      },
+      "KANZAKI": {
+        "code": "KANZAKI", "cn": "神裂火织",
+        "intro": "这是我的责任。",
+        "desc": "你认真、强大，富有责任感，是值得依靠的领袖型人物。你对自己要求严格，但对伙伴却充满包容与温柔。"
+      },
+      "LAURA": {
+        "code": "LAURA", "cn": "萝拉·史都华",
+        "intro": "我并非来自邪恶之树，而是潜伏于生命之树深渊的大恶魔！",
+        "desc": "你拥有深不可测的城府与智慧，善于利用一切资源达成目的。你的外表与内在可能截然不同，让人捉摸不透。"
+      },
+      "OTHINUS": {
+        "code": "OTHINUS", "cn": "欧提努斯",
+        "intro": "你是我唯一的理解者。",
+        "desc": "你曾拥有足以改变世界的力量，却最终理解了羁绊的珍贵。你看似冷漠，实则一旦付出信任就会无比珍视。"
+      }
+    };
+
+    // 隐藏角色：艾华斯
+    const HIDDEN_TYPE = {
+      "code": "AIWASS",
+      "cn": "艾华斯",
+      "intro": "我是天使，也是恶魔。人类，你触碰了禁忌的知识。",
+      "desc": "你是立于科学与魔法交汇点的神秘存在，拥有超乎常理的力量与智慧。你以旁观者的视角审视世界，但你的言语往往成为他人命运的转折点。你不属于任何阵营，却影响着一切。你的本质如同圣守护天使，既是引导者，也是诱惑者。"
+    };
+
+    // 图片映射（请确保 images 文件夹内文件名与此一致）
+    const TYPE_IMAGES = {
+      "KAMIJOU": "./images/KAMIJOU.JPG",
+      "INDEX": "./images/INDEX.JPG",
+      "MIKOTO": "./images/MIKOTO.JPG",
+      "ACCEL": "./images/ACCEL.JPG",
+      "ALEISTER": "./images/ALEISTER.JPG",
+      "KUROKO": "./images/KUROKO.JPG",
+      "MISAKI": "./images/MISAKI.JPG",
+      "SISTERS": "./images/SISTERS.JPG",
+      "LASTORDER": "./images/LASTORDER.JPG",
+      "TSUCHIMIKADO": "./images/TSUCHIMIKADO.JPG",
+      "KAZAKIRI": "./images/KAZAKIRI.JPG",
+      "MUSUJIME": "./images/MUSUJIME.JPG",
+      "STIYL": "./images/STIYL.JPG",
+      "KANZAKI": "./images/KANZAKI.JPG",
+      "LAURA": "./images/LAURA.JPG",
+      "OTHINUS": "./images/OTHINUS.JPG",
+      "AIWASS": "./images/AIWASS.png"
+    };
+
+    // 角色匹配模式（15维HML序列）
+    const NORMAL_TYPES = [
+      { code: "KAMIJOU", pattern: "HHH-HMH-MMH-HHH-MHM" },
+      { code: "INDEX", pattern: "MHM-HHL-HMM-MHM-MHL" },
+      { code: "MIKOTO", pattern: "HHH-HMH-HMH-HHM-LHL" },
+      { code: "ACCEL", pattern: "HHL-LMH-LHH-HHM-LHL" },
+      { code: "ALEISTER", pattern: "HHL-HLH-LMM-HHM-LHH" },
+      { code: "KUROKO", pattern: "HMH-HHL-HMM-HMM-HLH" },
+      { code: "MISAKI", pattern: "HLM-MML-MLM-MLM-HLH" },
+      { code: "SISTERS", pattern: "MMH-MHL-HMM-LMM-HLL" },
+      { code: "LASTORDER", pattern: "MLH-MHM-MLH-MLH-LMH" },
+      { code: "TSUCHIMIKADO", pattern: "MHL-MLH-LML-MML-LHM" },
+      { code: "KAZAKIRI", pattern: "LLH-LLM-LML-LLL-LHM" },
+      { code: "MUSUJIME", pattern: "HHL-MLH-LMH-HHH-LHL" },
+      { code: "STIYL", pattern: "HHL-HMH-MMH-HHM-LHH" },
+      { code: "KANZAKI", pattern: "HHH-HMH-MMH-HHH-LHL" },
+      { code: "LAURA", pattern: "HHL-HLH-LMM-HHM-LHH" },
+      { code: "OTHINUS", pattern: "LML-LLH-LHL-LML-LHM" }
+    ];
+
+    // 维度解释
+    const DIM_EXPLANATIONS = {
+      S1: { L: '你更倾向于明哲保身，正义感并非你的首要驱动力。', M: '你会视情况展现正义感，但也会权衡自身安危。', H: '正义感爆棚，无法对眼前的不幸坐视不理。' },
+      S2: { L: '你对自己的认知尚不清晰，时常感到迷茫。', M: '你大致了解自己，但偶尔也会困惑。', H: '你清楚地知道自己是谁，想要什么。' },
+      S3: { L: '你更重视舒适与安全，不愿为虚无的目标冒险。', M: '你有追求，但也会考虑现实因素。', H: '你有坚定的核心追求，并愿意为之奋斗。' },
+      E1: { L: '你对他人的信任度较低，容易产生怀疑。', M: '你会给予信任，但也会保持一定的警惕。', H: '你倾向于相信他人，愿意交付真心。' },
+      E2: { L: '你在情感上较为克制，不会轻易投入。', M: '你会投入感情，但会为自己留有余地。', H: '一旦认定，就会全力以赴，情感深沉。' },
+      E3: { L: '你享受依赖与被依赖的感觉，喜欢亲密无间。', M: '你在独立与依赖之间寻找平衡。', H: '你非常重视个人空间，不喜欢过度黏腻。' },
+      A1: { L: '你认为世界充满黑暗，对人性持悲观态度。', M: '你看到世界的两面性，保持中立。', H: '你相信世界总体是善意的，对未来抱有希望。' },
+      A2: { L: '你不喜欢被规则束缚，追求自由随性。', M: '你尊重规则，但也懂得灵活变通。', H: '你重视秩序与规则，认为它们是稳定的基石。' },
+      A3: { L: '你常感到人生缺乏意义，容易陷入虚无。', M: '你时而感到有意义，时而迷茫。', H: '你有明确的方向感，生活充满动力。' },
+      Ac1: { L: '你行动前会优先考虑风险，避免犯错。', M: '你的驱动力混合，既想成功也怕失败。', H: '你渴望取得成果，容易被目标点燃热情。' },
+      Ac2: { L: '你决策时容易犹豫，思虑较多。', M: '你会思考，但不会过度纠结。', H: '你决策果断，相信自己的判断。' },
+      Ac3: { L: '你的执行力在死线前才会爆发。', M: '你能按计划执行，但偶尔会拖延。', H: '你执行力强，事情不完成心里就不踏实。' },
+      So1: { L: '你社交被动，不擅长主动开启话题。', M: '你不会刻意社交，但能适应场合。', H: '你乐于主动结交新朋友，在人群中自如。' },
+      So2: { L: '你渴望亲近，容易与人建立紧密联系。', M: '你既想亲近又想保留空间，视对象而定。', H: '你边界感强，与他人保持舒适距离。' },
+      So3: { L: '你表里如一，不太会掩饰真实想法。', M: '你会根据场合调整表达方式。', H: '你擅长在不同人面前展现不同的自己。' }
+    };
+
+    const dimensionOrder = ['S1','S2','S3','E1','E2','E3','A1','A2','A3','Ac1','Ac2','Ac3','So1','So2','So3'];
+    const MAGIC_TRIGGER_QUESTION_ID = 'magic_trigger_q2';
+
+    const app = {
+      shuffledQuestions: [],
+      answers: {},
+      previewMode: false
+    };
+
+    const screens = {
+      intro: document.getElementById('intro'),
+      test: document.getElementById('test'),
+      result: document.getElementById('result')
+    };
+
+    const questionList = document.getElementById('questionList');
+    const progressBar = document.getElementById('progressBar');
+    const progressText = document.getElementById('progressText');
+    const submitBtn = document.getElementById('submitBtn');
+    const testHint = document.getElementById('testHint');
+
+    function showScreen(name) {
+      Object.entries(screens).forEach(([key, el]) => {
+        el.classList.toggle('active', key === name);
+      });
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function shuffle(array) {
+      const arr = [...array];
+      for (let i = arr.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [arr[i], arr[j]] = [arr[j], arr[i]];
+      }
+      return arr;
+    }
+
+    function getVisibleQuestions() {
+      const visible = [...app.shuffledQuestions];
+      const gateIndex = visible.findIndex(q => q.id === 'magic_gate_q1');
+      if (gateIndex !== -1 && app.answers['magic_gate_q1'] === 4) {
+        visible.splice(gateIndex + 1, 0, specialQuestions[1]);
+      }
+      return visible;
+    }
+
+    function getQuestionMetaLabel(q) {
+      if (q.special) return '额外题';
+      return dimensionMeta[q.dim].name;
+    }
+
+    function renderQuestions() {
+      const visibleQuestions = getVisibleQuestions();
+      questionList.innerHTML = '';
+      visibleQuestions.forEach((q, index) => {
+        const card = document.createElement('article');
+        card.className = 'question';
+        card.innerHTML = `
+          <div class="question-meta">
+            <div class="badge">第 ${index + 1} 题</div>
+            <div>${getQuestionMetaLabel(q)}</div>
+          </div>
+          <div class="question-title">${q.text}</div>
+          <div class="options">
+            ${q.options.map((opt, i) => {
+              const code = ['A', 'B', 'C', 'D'][i] || String(i + 1);
+              const checked = app.answers[q.id] === opt.value ? 'checked' : '';
+              return `
+                <label class="option">
+                  <input type="radio" name="${q.id}" value="${opt.value}" ${checked} />
+                  <div class="option-code">${code}</div>
+                  <div>${opt.label}</div>
+                </label>
+              `;
+            }).join('')}
+          </div>
+        `;
+        questionList.appendChild(card);
+      });
+
+      questionList.querySelectorAll('input[type="radio"]').forEach(input => {
+        input.addEventListener('change', (e) => {
+          const { name, value } = e.target;
+          app.answers[name] = Number(value);
+
+          if (name === 'magic_gate_q1') {
+            if (Number(value) !== 4) {
+              delete app.answers['magic_trigger_q2'];
+            }
+            renderQuestions();
+            return;
+          }
+
+          updateProgress();
+        });
+      });
+
+      updateProgress();
+    }
+
+    function updateProgress() {
+      const visibleQuestions = getVisibleQuestions();
+      const total = visibleQuestions.length;
+      const done = visibleQuestions.filter(q => app.answers[q.id] !== undefined).length;
+      const percent = total ? (done / total) * 100 : 0;
+      progressBar.style.width = `${percent}%`;
+      progressText.textContent = `${done} / ${total}`;
+      const complete = done === total && total > 0;
+      submitBtn.disabled = !complete;
+      testHint.textContent = complete
+        ? '全部完成！准备揭晓你的本命角色。'
+        : '请回答所有问题，幻想杀手也无法跳过。';
+    }
+
+    function sumToLevel(score) {
+      if (score <= 3) return 'L';
+      if (score === 4) return 'M';
+      return 'H';
+    }
+
+    function levelNum(level) {
+      return { L: 1, M: 2, H: 3 }[level];
+    }
+
+    function parsePattern(pattern) {
+      return pattern.replace(/-/g, '').split('');
+    }
+
+    function getHiddenTriggered() {
+      return app.answers[MAGIC_TRIGGER_QUESTION_ID] === 2;
+    }
+
+    function computeResult() {
+      const rawScores = {};
+      const levels = {};
+      Object.keys(dimensionMeta).forEach(dim => { rawScores[dim] = 0; });
+
+      questions.forEach(q => {
+        rawScores[q.dim] += Number(app.answers[q.id] || 0);
+      });
+
+      Object.entries(rawScores).forEach(([dim, score]) => {
+        levels[dim] = sumToLevel(score);
+      });
+
+      const userVector = dimensionOrder.map(dim => levelNum(levels[dim]));
+      const ranked = NORMAL_TYPES.map(type => {
+        const vector = parsePattern(type.pattern).map(levelNum);
+        let distance = 0;
+        let exact = 0;
+        for (let i = 0; i < vector.length; i++) {
+          const diff = Math.abs(userVector[i] - vector[i]);
+          distance += diff;
+          if (diff === 0) exact += 1;
+        }
+        const similarity = Math.max(0, Math.round((1 - distance / 30) * 100));
+        return { ...type, ...TYPE_LIBRARY[type.code], distance, exact, similarity };
+      }).sort((a, b) => {
+        if (a.distance !== b.distance) return a.distance - b.distance;
+        if (b.exact !== a.exact) return b.exact - a.exact;
+        return b.similarity - a.similarity;
+      });
+
+      const bestNormal = ranked[0];
+      const hiddenTriggered = getHiddenTriggered();
+
+      let finalType;
+      let modeKicker = '你的本命角色';
+      let badge = `匹配度 ${bestNormal.similarity}% · 精准命中 ${bestNormal.exact}/15 维`;
+      let sub = bestNormal.intro;
+      let special = false;
+
+      if (hiddenTriggered) {
+        finalType = HIDDEN_TYPE;
+        modeKicker = '隐藏存在·艾华斯降临';
+        badge = '特殊判定 · 你窥见了深渊的真相';
+        sub = HIDDEN_TYPE.intro;
+        special = true;
+      } else {
+        finalType = bestNormal;
+      }
+
+      return {
+        rawScores,
+        levels,
+        ranked,
+        bestNormal,
+        finalType,
+        modeKicker,
+        badge,
+        sub,
+        special
+      };
+    }
+
+    function renderDimList(result) {
+      const dimList = document.getElementById('dimList');
+      dimList.innerHTML = dimensionOrder.map(dim => {
+        const level = result.levels[dim];
+        const explanation = DIM_EXPLANATIONS[dim][level];
+        return `
+          <div class="dim-item">
+            <div class="dim-item-top">
+              <div class="dim-item-name">${dimensionMeta[dim].name}</div>
+              <div class="dim-item-score">${level} / ${result.rawScores[dim]}分</div>
+            </div>
+            <p>${explanation}</p>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderResult() {
+      const result = computeResult();
+      const type = result.finalType;
+
+      document.getElementById('resultModeKicker').textContent = result.modeKicker;
+      document.getElementById('resultTypeName').textContent = `${type.code}（${type.cn}）`;
+      document.getElementById('matchBadge').textContent = result.badge;
+      document.getElementById('resultTypeSub').textContent = result.sub;
+      document.getElementById('resultDesc').textContent = type.desc;
+      document.getElementById('posterCaption').textContent = type.intro;
+      document.getElementById('funNote').textContent = result.special
+        ? '隐藏人格已激活。本测试仅供娱乐，请勿代入现实。'
+        : '本测试基于魔禁角色特质设计，纯属娱乐，请勿过度解读。';
+
+      const posterBox = document.getElementById('posterBox');
+      const posterImage = document.getElementById('posterImage');
+      const imageSrc = TYPE_IMAGES[type.code];
+      posterImage.src = imageSrc;
+      posterImage.alt = type.cn;
+      posterImage.style.display = 'block';
+      posterBox.classList.remove('no-image');
+
+      renderDimList(result);
+      showScreen('result');
+    }
+
+    function startTest(preview = false) {
+      app.previewMode = preview;
+      app.answers = {};
+      const shuffledRegular = shuffle(questions);
+      const insertIndex = Math.floor(Math.random() * shuffledRegular.length) + 1;
+      app.shuffledQuestions = [
+        ...shuffledRegular.slice(0, insertIndex),
+        specialQuestions[0],
+        ...shuffledRegular.slice(insertIndex)
+      ];
+      renderQuestions();
+      showScreen('test');
+    }
+
+    document.getElementById('startBtn').addEventListener('click', () => startTest(false));
+    document.getElementById('backIntroBtn').addEventListener('click', () => showScreen('intro'));
+    document.getElementById('submitBtn').addEventListener('click', renderResult);
+    document.getElementById('restartBtn').addEventListener('click', () => startTest(false));
+    document.getElementById('toTopBtn').addEventListener('click', () => showScreen('intro'));
+  </script>
+</body>
+</html>
